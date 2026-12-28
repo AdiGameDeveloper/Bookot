@@ -3,8 +3,8 @@ from bs4 import BeautifulSoup
 from curl_cffi import requests
 
 
-
-bookhtml=requests.get('https://www.goodreads.com/en/book/show/54493401-project-hail-mary', impersonate="chrome")
+bookURL=input("Enter the url of the book:  ")
+bookhtml=requests.get(bookURL, impersonate="chrome")
 if bookhtml.status_code==200:
     genreset=set()
     booksoup=BeautifulSoup(bookhtml.text,'lxml')
