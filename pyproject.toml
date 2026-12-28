@@ -4,7 +4,12 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.15"
-dependencies = []
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "curl-cffi>=0.17.1",
+    "lxml>=6.2.1",
+    "requests>=2.34.2",
+]
 
 [project.scripts]
 bookot = "bookot:main"
