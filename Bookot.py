@@ -7,7 +7,7 @@ from ddgs.exceptions import DDGSException
 
 query=input("Enter the name of the Book:   ")
 initial=time.perf_counter()
-backends=["brave","duckduckgo","bing","yahoo"]
+backends=["yahoo", "duckduckgo", "brave", "bing"]
 
 bookURL=None
 for backend_ in backends:
@@ -15,19 +15,17 @@ for backend_ in backends:
     start=time.perf_counter()
     try:
         bookURLlist=DDGS().text(f"{query} goodreads", backend=backend_, max_results=10)
+        
         for bookURL in bookURLlist:
-            if "goodreads.com/book/show" in bookURL.get("href"):
+            if "goodreads.com/en/book/show" in bookURL.get("href") or "goodreads.com/book/show" in bookURL.get("href"):
             
                 bookURL=bookURL.get("href")
                 success=time.perf_counter()
                 #print(f"Successful in : {success-start:.2f}s")
-                #print(bookURL)
-                    
+                print(bookURL)
                 break
             else: 
                  bookURL=None
-                
-
         if isinstance(bookURL,str):
             break
     except DDGSException:
@@ -36,7 +34,7 @@ for backend_ in backends:
             continue
     #Gotta add some code so it stops when no book is found!
 if bookURL==None:
-    print("No books goes with that name!")
+    print("No books goes by that name!")
 
     
 
@@ -44,7 +42,7 @@ if bookURL==None:
 
     
         
-
+print(time.perf_counter()-initial)
 bookhtml=requests.get(bookURL, impersonate="chrome")
 if bookhtml.status_code==200:
     genreset=set()
