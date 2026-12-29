@@ -1,9 +1,50 @@
 #So, I'm just checking if it is working great or not. 
 from bs4 import BeautifulSoup
 from curl_cffi import requests
+from ddgs import DDGS
+import time
+from ddgs.exceptions import DDGSException 
 
+query=input("Enter the name of the Book:   ")
+initial=time.perf_counter()
+backends=["brave","duckduckgo","bing","yahoo"]
 
-bookURL=input("Enter the url of the book:  ")
+bookURL=None
+for backend_ in backends:
+    #print(backend_)
+    start=time.perf_counter()
+    try:
+        bookURLlist=DDGS().text(f"{query} goodreads", backend=backend_, max_results=10)
+        for bookURL in bookURLlist:
+            if "goodreads.com/book/show" in bookURL.get("href"):
+            
+                bookURL=bookURL.get("href")
+                success=time.perf_counter()
+                #print(f"Successful in : {success-start:.2f}s")
+                #print(bookURL)
+                    
+                break
+            else: 
+                 bookURL=None
+                
+
+        if isinstance(bookURL,str):
+            break
+    except DDGSException:
+            failed=time.perf_counter()
+            #print(f"Failed in {failed-start:.2f}s")
+            continue
+    #Gotta add some code so it stops when no book is found!
+if bookURL==None:
+    print("No books goes with that name!")
+
+    
+
+        
+
+    
+        
+
 bookhtml=requests.get(bookURL, impersonate="chrome")
 if bookhtml.status_code==200:
     genreset=set()
@@ -31,3 +72,9 @@ if bookhtml.status_code==200:
 
 else:
     print(f"Error: {bookhtml.status_code}")
+
+
+last=time.perf_counter()
+
+
+print(f"Results in : {last-initial:.2f}s")
