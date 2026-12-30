@@ -7,9 +7,9 @@ from ddgs.exceptions import DDGSException
 
 query=input("Enter the name of the Book:   ")
 initial=time.perf_counter()
-#backends=["yahoo", "duckduckgo", "brave", "bing"]
-backends=["yahoo"]
+backends=["yahoo", "duckduckgo", "brave", "bing"]
 bookURL=None
+#backends=["yahoo"]
 for backend_ in backends:
     #print(backend_)
     start=time.perf_counter()
@@ -71,6 +71,9 @@ if bookURL!=None:
 
     else:
         print(f"Error: {bookhtml.status_code}")
+        print(bookhtml.status_code)
+        print(bookhtml.headers.get("x-amzn-waf-action"))
+        print(bookhtml.headers.get("cf-mitigated"))
 
 
 last=time.perf_counter()
