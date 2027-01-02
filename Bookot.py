@@ -2,6 +2,7 @@
 import time
 import os
 import asyncio
+import html
 from bs4 import BeautifulSoup
 from curl_cffi import requests
 from ddgs import DDGS
@@ -30,7 +31,7 @@ async def book(update:Update,context:ContextTypes.DEFAULT_TYPE):
             await context.bot.send_message(chat_id=update.effective_chat.id, text="Server error. Wait for around 30 second and try again. Shall be fixed permanently soon")
         else:
             await context.bot.send_photo(chat_id=update.effective_chat.id,photo=info.get("cover"))
-            await context.bot.send_message(chat_id=update.effective_chat.id, text= f"Title: {info.get("title")}\n\nAuthor: {info.get("author")}\n\nGenre: {", ".join(info.get("genreset"))}\n\nPage Count: {info.get("pagecount")}\n\nRating: {info.get("rating")} ({info.get("ratingcount")} and {info.get("reviewcount")})\n\n\nDescripiton: \n{info.get("description")}")
+            await context.bot.send_message(chat_id=update.effective_chat.id,parse_mode="HTML", text= f"<b>Title:</b> {html.escape(info.get("title"))}\n\n<b>Author:</b> {html.escape(info.get("author"))}\n\n<b>Genre:</b> {html.escape(", ".join(info.get("genreset")))}\n\n<b>Page Count:</b> {html.escape(info.get("pagecount"))}\n\n<b>Rating:</b> {html.escape(info.get("rating"))} ({html.escape(info.get("ratingcount"))} and {html.escape(info.get("reviewcount"))})\n\n\n<b>Descripiton:</b> \n\n{html.escape(info.get("description"))}")
 
 def get_info(query):
     #query=input("Enter the name of the Book:   ").lower()
@@ -113,7 +114,16 @@ def get_info(query):
                     for singlegenre in rawgenres:
                         genreset.add(singlegenre.text)
                     print(genreset)
-                    description=booksoup.find('div',class_="DetailsLayoutRightParagraph__widthConstrained").get_text("\n\n", strip=True)
+
+                    
+                    description_raw=booksoup.find('div',class_="DetailsLayoutRightParagraph__widthConstrained")
+                    description_br_references=description_raw.find_all("br")
+
+                    for i in range(len(description_br_references)):
+                        description_br_references[i].replace_with("\n")
+                    
+                    
+                    description=description_raw.get_text()
                     print(description)
                     return {"cover":cover,"title":title,"author":author,"pagecount":pagecount,"rating":rating,"ratingcount":ratingcount,"reviewcount":reviewcount,"genreset":genreset,"description":description}
                 else:
